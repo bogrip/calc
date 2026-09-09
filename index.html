@@ -129,12 +129,12 @@
             font-style: italic;
         }
 
-        /* Блок автора внизу */
+        /* Блок автора */
         .footer-card {
             display: flex;
             align-items: center;
-            justify-content: center; /* Згруповано по центру */
-            gap: 16px; /* Відстань між логотипом і кнопкою */
+            justify-content: center;
+            gap: 16px;
             background-color: #0d1926;
             border: 1px solid #1c3b5e;
             border-radius: 20px;
@@ -180,7 +180,7 @@
     <h1 class="title">Калькулятор Вилок</h1>
 
     <div class="form-group">
-        <label>Ставка на Команду 1 ($):</label>
+        <label>Ставка / Фрібет на Команду 1 ($):</label>
         <input type="number" id="stake1" value="10" step="any" oninput="calculate()">
     </div>
 
@@ -201,30 +201,29 @@
 
     <div class="results-box">
         <div class="result-row">
-            <span class="label-text">Ставка на Команду 2:</span>
-            <span class="val" id="resStake2">$8.00</span>
+            <span class="label-text">Ставка на Команду 2 (власні):</span>
+            <span class="val" id="resStake2">$4.00</span>
         </div>
         <div class="result-row">
             <span class="label-text">Власні витрати:</span>
-            <span class="val" id="resSpent">$18.00</span>
+            <span class="val" id="resSpent">$4.00</span>
         </div>
         <div class="result-row">
             <span class="label-text">Гарантована виплата:</span>
-            <span class="val" id="resPayout">$20.00</span>
+            <span class="val" id="resPayout">$10.00</span>
         </div>
         <div class="result-row">
             <span class="label-text">Чистий прибуток:</span>
-            <span class="val green" id="resProfit">$2.00</span>
+            <span class="val green" id="resProfit">$6.00</span>
         </div>
         <div class="result-row">
             <span class="label-text">ROI від витрат:</span>
-            <span class="val green" id="resRoi">11.11%</span>
+            <span class="val green" id="resRoi">150.00%</span>
         </div>
     </div>
 
     <div class="disclaimer">* Розрахунок без урахування комісій платформи</div>
 
-    <!-- Нижній блок автора -->
     <div class="footer-card">
         <div class="avatar-wrapper">
             <img src="logo.png.jpg" alt="Logo" class="avatar-img">
@@ -263,11 +262,26 @@
             return;
         }
 
-        const shares = stake1 / price1;
-        const payout = shares;
-        const stake2 = payout * price2;
-        const ownSpent = isFreebet ? stake2 : (stake1 + stake2);
-        const profit = payout - ownSpent;
+        let stake2, payout, ownSpent, profit;
+
+        if (isFreebet) {
+            // ФРІБЕТ: Чистий виграш = (Stake1 / Price1) - Stake1
+            const freebetNetWin = (stake1 / price1) - stake1;
+            
+            // Ставка на Команду 2 підганяється під чистий виграш фрібету:
+            stake2 = freebetNetWin * price2;
+            payout = freebetNetWin;
+            ownSpent = stake2;
+            profit = payout - ownSpent;
+        } else {
+            // ЗВИЧАЙНА СТАВКА:
+            const shares = stake1 / price1;
+            payout = shares;
+            stake2 = payout * price2;
+            ownSpent = stake1 + stake2;
+            profit = payout - ownSpent;
+        }
+
         const roi = ownSpent > 0 ? (profit / ownSpent) * 100 : (profit > 0 ? 100 : 0);
 
         document.getElementById('resStake2').innerText = "$" + stake2.toFixed(2);
