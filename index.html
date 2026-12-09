@@ -117,3 +117,240 @@
         .result-row .label-text {
             color: #e1e1e1;
         }
+
+        .result-row .val {
+            font-weight: 700;
+            font-size: 15px;
+            color: #ffffff;
+        }
+
+        .val.green { color: #22c55e; }
+        .val.red { color: #ef4444; }
+
+        .disclaimer {
+            text-align: center;
+            color: #777777;
+            font-size: 11px;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        /* Блок автора */
+        .footer-card {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            background-color: #0d1926;
+            border: 1px solid #1c3b5e;
+            border-radius: 20px;
+            padding: 8px 16px;
+            margin-top: 12px;
+            box-shadow: 0 0 15px rgba(36, 161, 222, 0.12);
+        }
+
+        .avatar-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: 2px solid #24a1de;
+            overflow: hidden;
+            background-color: #000000;
+            flex-shrink: 0;
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .tg-btn {
+            background-color: #24a1de;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="title">Калькулятор Вилок</h1>
+
+    <div class="form-group">
+        <label>Ставка / Фрібет на Команду 1 ($):</label>
+        <input type="number" id="stake1" value="10" step="any" oninput="calculate()">
+    </div>
+
+    <div class="checkbox-card" onclick="toggleCheckbox(event)">
+        <input type="checkbox" id="isFreebet" onchange="calculate()">
+        <label for="isFreebet">Це фрібет (Freebet)</label>
+    </div>
+
+    <div class="form-group">
+        <div class="pair-row">
+            <div>
+                <label for="odds1">Коефіцієнт Команди 1:</label>
+                <input type="number" id="odds1" value="2" step="any" oninput="onOddsInput(1)">
+            </div>
+            <div>
+                <label for="pct1">Відсоток Команди 1 (%):</label>
+                <input type="number" id="pct1" value="50" step="any" oninput="onPctInput(1)">
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="pair-row">
+            <div>
+                <label for="odds2">Коефіцієнт Команди 2:</label>
+                <input type="number" id="odds2" value="2.5" step="any" oninput="onOddsInput(2)">
+            </div>
+            <div>
+                <label for="pct2">Відсоток Команди 2 (%):</label>
+                <input type="number" id="pct2" value="40" step="any" oninput="onPctInput(2)">
+            </div>
+        </div>
+    </div>
+
+    <div class="results-box">
+        <div class="result-row">
+            <span class="label-text">Ставка на Команду 2 (власні):</span>
+            <span class="val" id="resStake2">$4.00</span>
+        </div>
+        <div class="result-row">
+            <span class="label-text">Власні витрати:</span>
+            <span class="val" id="resSpent">$4.00</span>
+        </div>
+        <div class="result-row">
+            <span class="label-text">Гарантована виплата:</span>
+            <span class="val" id="resPayout">$10.00</span>
+        </div>
+        <div class="result-row">
+            <span class="label-text">Чистий прибуток:</span>
+            <span class="val green" id="resProfit">$6.00</span>
+        </div>
+        <div class="result-row">
+            <span class="label-text">ROI від витрат:</span>
+            <span class="val green" id="resRoi">150.00%</span>
+        </div>
+    </div>
+
+    <div class="disclaimer">* Розрахунок без урахування комісій платформи</div>
+
+    <div class="footer-card">
+        <div class="avatar-wrapper">
+            <img src="logo.png.jpg" alt="Logo" class="avatar-img">
+        </div>
+        <a href="https://t.me/airdrop_crypto_ukraine" target="_blank" class="tg-btn">by @airdrop_crypto</a>
+    </div>
+</div>
+
+<script>
+    function toggleCheckbox(e) {
+        if (e.target.tagName !== 'INPUT') {
+            const cb = document.getElementById('isFreebet');
+            cb.checked = !cb.checked;
+            calculate();
+        }
+    }
+
+    function onOddsInput(team) {
+        const oddsEl = document.getElementById('odds' + team);
+        const pctEl = document.getElementById('pct' + team);
+        const odds = parseFloat(oddsEl.value);
+
+        if (!isNaN(odds) && odds > 1) {
+            const pct = (1 / odds) * 100;
+            pctEl.value = Number(pct.toFixed(2));
+        } else if (oddsEl.value === '') {
+            pctEl.value = '';
+        }
+
+        calculate();
+    }
+
+    function onPctInput(team) {
+        const oddsEl = document.getElementById('odds' + team);
+        const pctEl = document.getElementById('pct' + team);
+        const pct = parseFloat(pctEl.value);
+
+        if (!isNaN(pct) && pct > 0 && pct < 100) {
+            const odds = 100 / pct;
+            oddsEl.value = Number(odds.toFixed(2));
+        } else if (pctEl.value === '') {
+            oddsEl.value = '';
+        }
+
+        calculate();
+    }
+
+    function parsePrice(val) {
+        let p = parseFloat(val) || 0;
+        if (p > 1) p = p / 100;
+        return p;
+    }
+
+    function calculate() {
+        const stake1 = parseFloat(document.getElementById('stake1').value) || 0;
+        const price1 = parsePrice(document.getElementById('pct1').value);
+        const price2 = parsePrice(document.getElementById('pct2').value);
+        const isFreebet = document.getElementById('isFreebet').checked;
+
+        if (price1 <= 0 || price2 <= 0 || stake1 <= 0) {
+            document.getElementById('resStake2').innerText = "$0.00";
+            document.getElementById('resSpent').innerText = "$0.00";
+            document.getElementById('resPayout').innerText = "$0.00";
+            document.getElementById('resProfit').innerText = "$0.00";
+            document.getElementById('resRoi').innerText = "0.00%";
+            return;
+        }
+
+        let stake2, payout, ownSpent, profit;
+
+        if (isFreebet) {
+            // ФРІБЕТ: Чистий виграш = (Stake1 / Price1) - Stake1
+            const freebetNetWin = (stake1 / price1) - stake1;
+
+            // Ставка на Команду 2 підганяється під чистий виграш фрібету:
+            stake2 = freebetNetWin * price2;
+            payout = freebetNetWin;
+            ownSpent = stake2;
+            profit = payout - ownSpent;
+        } else {
+            // ЗВИЧАЙНА СТАВКА:
+            const shares = stake1 / price1;
+            payout = shares;
+            stake2 = payout * price2;
+            ownSpent = stake1 + stake2;
+            profit = payout - ownSpent;
+        }
+
+        const roi = ownSpent > 0 ? (profit / ownSpent) * 100 : (profit > 0 ? 100 : 0);
+
+        document.getElementById('resStake2').innerText = "$" + stake2.toFixed(2);
+        document.getElementById('resSpent').innerText = "$" + ownSpent.toFixed(2);
+        document.getElementById('resPayout').innerText = "$" + payout.toFixed(2);
+
+        const profitEl = document.getElementById('resProfit');
+        profitEl.innerText = "$" + profit.toFixed(2);
+        profitEl.className = "val " + (profit >= 0 ? "green" : "red");
+
+        const roiEl = document.getElementById('resRoi');
+        roiEl.innerText = roi.toFixed(2) + "%";
+        roiEl.className = "val " + (profit >= 0 ? "green" : "red");
+    }
+
+    calculate();
+</script>
+
+</body>
+</html>
